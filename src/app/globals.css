@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #14151a;
+  --color-muted: #5d6270;
+  --color-line: #dfe2ea;
+  --color-wash: #f2f4f9;
+  --color-sign: #0f3bbf;
+  --color-sign-deep: #0a2a8c;
+  --color-sun: #f59b14;
+  --color-sale: #c93a00;
+  --color-ok: #15713f;
+  --font-sans: var(--font-alexandria), system-ui, sans-serif;
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  html { scroll-padding-top: 5rem; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-white text-ink font-sans antialiased; font-weight: 350; line-height: 1.6; }
+  h1, h2, h3 { font-weight: 700; line-height: 1.12; text-wrap: balance; }
+  html[lang="ar"] :is(h1, h2, h3) { line-height: 1.35; }
+  button, [role="button"], label:has(input) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-sign); outline-offset: 2px; }
+  input, select, textarea { font-size: 16px; }
+  dialog { max-width: none; max-height: none; color: inherit; }
+  dialog::backdrop { background: rgb(10 16 40 / 0.5); }
+  html:has(dialog[open]) { overflow: hidden; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8; }
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-sign px-6 py-3 text-center font-semibold text-white transition-colors hover:bg-sign-deep disabled:bg-line disabled:text-muted; }
+  .btn-line { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-ink/25 bg-white px-5 py-3 font-semibold transition-colors hover:border-ink disabled:opacity-50; }
+  .icon-btn { @apply relative inline-grid size-11 place-items-center rounded-md transition-colors hover:bg-wash; }
+  .field { @apply block w-full min-h-12 rounded-md border border-ink/25 bg-white px-3.5 py-2.5 outline-none placeholder:text-muted focus:border-sign focus:ring-2 focus:ring-sign/25 aria-invalid:border-sale; }
+  .link { @apply font-semibold underline decoration-ink/30 underline-offset-4 hover:decoration-sign hover:text-sign; }
+  /* The enamel street sign. The one decorative idea in the design. */
+  .sign { @apply inline-flex flex-col items-center justify-center rounded-lg bg-sign text-center text-white; box-shadow: inset 0 0 0 3px var(--color-sign), inset 0 0 0 4.5px #fff; }
+  .rail { @apply flex snap-x snap-mandatory gap-3 overflow-x-auto sm:gap-5; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail > * { @apply shrink-0 snap-start; }
+
+  .sheet { @apply fixed inset-y-0 end-0 start-auto m-0 h-dvh w-full max-w-[27rem] bg-white p-0; }
+  .sheet[open] { animation: slide 0.22s ease-out; }
+  .sheet-start { @apply start-0 end-auto; }
+  @keyframes slide { from { opacity: 0; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: reduce) { .sheet[open] { animation: none; } * { scroll-behavior: auto !important; } }
+}
+
+@media print {
+  .no-print { display: none !important; }
+}
