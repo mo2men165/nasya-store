@@ -30,6 +30,10 @@ Store: http://localhost:3000. Dashboard: http://localhost:3000/admin
 
 Prices, stock and discounts are worked out on the server in `src/lib/quote.ts`. `src/actions/shop.ts` places orders in a MongoDB transaction, so the database must be a replica set (Atlas always is).
 
-## Going live
+## Deployment
 
-Set `MONGODB_URI` (Atlas), `AUTH_SECRET` and `NEXT_PUBLIC_SITE_URL`. Create the admin with the seed script on an empty database, then delete the demo content. Uploaded photos are stored in MongoDB; move them to object storage if the catalogue grows past a few hundred.
+Hosted on Vercel; every push to `main` deploys. It needs `MONGODB_URI` (from the MongoDB Atlas integration) and `AUTH_SECRET`.
+
+While `SEED_DEMO=1` is set, each build fills an empty database with the demo data and creates the admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. A database that already has products is left alone. **Remove `SEED_DEMO` before launch**, then delete the demo content.
+
+Uploaded photos are stored in MongoDB; move them to object storage if the catalogue grows past a few hundred.

@@ -9,7 +9,8 @@
     "lint": "eslint",
     "db": "tsx scripts/dev-db.ts",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "vercel-build": "sh scripts/vercel-build.sh"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -35,5 +36,8 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

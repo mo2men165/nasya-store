@@ -77,9 +77,19 @@ const rnd = () => ((state = (state * 48271) % 2147483647) / 2147483647);
 const int = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
 const pick = <T,>(a: T[]) => a[int(0, a.length - 1)];
 
+/** Creates the first admin only. Later changes to the variables do not change an existing password. */
+async function ensureAdmin() {
+  if (await AdminModel.countDocuments()) return;
+  const email = process.env.ADMIN_EMAIL, password = process.env.ADMIN_PASSWORD;
+  if (!email || !password) throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD before seeding.");
+  await AdminModel.create({ email, passwordHash: await bcrypt.hash(password, 10) });
+  console.log(`Created admin ${email}`);
+}
+
 async function main() {
   await db();
   const reset = process.argv.includes("--reset");
+  if (!reset) await ensureAdmin();
   if (!reset && (await ProductModel.countDocuments())) {
     console.log("Database already has products; nothing seeded. Use `npm run seed -- --reset` to wipe and start again.");
     return;
@@ -87,6 +97,7 @@ async function main() {
   if (reset && process.env.NODE_ENV === "production") throw new Error("Refusing to reset a production database.");
   if (reset) await Promise.all([ProductModel, OrderModel, PromoModel, ReviewModel, SettingsModel, AdminModel].map((m) => m.deleteMany({})));
   await Promise.all([ProductModel, OrderModel, PromoModel, ReviewModel, AdminModel].map((m) => m.init()));
+  await ensureAdmin();
 
   const now = Date.now(), DAY = 86400000;
   const products = await ProductModel.create(
@@ -161,10 +172,7 @@ async function main() {
     { code: "FREESHIP", type: "shipping", minSubtotal: 700, maxUses: 200 },
   ]);
   await SettingsModel.create({ _id: "store", data: DEFAULT_SETTINGS });
-  const email = process.env.ADMIN_EMAIL, password = process.env.ADMIN_PASSWORD;
-  if (!email || !password) throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD before seeding.");
-  await AdminModel.create({ email, passwordHash: await bcrypt.hash(password, 10) });
-  console.log(`Seeded ${products.length} products and ${orders.length} orders. Admin: ${email}`);
+  console.log(`Seeded ${products.length} products and ${orders.length} orders.`);
 }
 
 main().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => mongoose.disconnect());
